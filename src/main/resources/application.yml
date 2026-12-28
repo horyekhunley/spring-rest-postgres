@@ -1,6 +1,10 @@
-app:
+spring:
   datasource:
-    jdbc-url: jdbc:postgresql://localhost:5432/springdb
-    username: postgres
-    password: password
-    pool-size: 30
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/springdb}
+    username: ${DATABASE_USER:postgres}
+    password: ${DATABASE_PASSWORD:postgres}
+  flyway:
+    enabled: true
+server:
+  error:
+    include-message: never

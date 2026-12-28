@@ -1,45 +1,40 @@
 package tech.mahbub.restapi.api;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.lang.NonNull;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import tech.mahbub.restapi.model.Person;
 import tech.mahbub.restapi.service.PersonService;
-
-import javax.validation.Valid;
+import java.net.URI;
 import java.util.List;
 import java.util.UUID;
 
-@RequestMapping("api/v1/person")
 @RestController
+@RequestMapping("/api/v1/person")
 public class PersonController {
+    public record PersonRequest(@NotBlank @Size(max = 100) String name) {}
+    private final PersonService service;
+    public PersonController(PersonService service) { this.service = service; }
 
-    private final PersonService personService;
-
-    @Autowired
-    public PersonController(PersonService personService) {
-        this.personService = personService;
-    }
     @PostMapping
-    public void addPerson(@RequestBody @Valid @NonNull Person person){
-        personService.addPerson(person);
+    public ResponseEntity<Person> create(@Valid @RequestBody PersonRequest request) {
+        Person person = service.create(request.name());
+        return ResponseEntity.created(URI.create("/api/v1/person/" + person.id())).body(person);
     }
     @GetMapping
-    public List<Person> getAllPeople() {
-        return personService.getAllPeople();
+    public List<Person> all() { return service.all(); }
+    @GetMapping("/{id}")
+    public ResponseEntity<Person> find(@PathVariable UUID id) {
+        return ResponseEntity.of(service.find(id));
     }
-    @GetMapping(path = "{id}")
-    public Person getPersonById(@PathVariable("id") UUID id){
-        return personService.getPersonById(id)
-                .orElse(null);
+    @PutMapping("/{id}")
+    public ResponseEntity<Person> update(@PathVariable UUID id, @Valid @RequestBody PersonRequest request) {
+        return ResponseEntity.of(service.update(id, request.name()));
     }
-    @DeleteMapping(path = "{id}")
-    public void deletePersonById(@PathVariable("id") UUID id){
-        personService.deletePerson(id);
-    }
-
-    @PutMapping(path = "{id}")
-    public void updatePerson(@PathVariable("id") UUID id, @Valid @NonNull @RequestBody Person personToUpdate){
-        personService.updatePerson(id, personToUpdate);
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable UUID id) {
+        return service.delete(id) ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
     }
 }
