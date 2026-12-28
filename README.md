@@ -4,7 +4,7 @@ A Spring Boot and PostgreSQL CRUD service with Flyway migrations and aggregate a
 
 ## Run locally
 
-Install Java 17 or newer, Maven and Docker Compose.
+Install Java 25 (the current LTS release), Maven and Docker Compose.
 
 ```bash
 docker compose up -d --wait
